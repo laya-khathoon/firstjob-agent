@@ -30,7 +30,15 @@ AICTE_URL = "https://internship.aicte-india.org/internships"
 
 def build_search_pages(keywords):
     """Real search-page URLs on each board for the student's top keywords."""
-    kws = [k.strip() for k in (keywords or []) if k and k.strip()][:3]
+    kws = []
+    seen = set()
+    for keyword in keywords or []:
+        keyword = keyword.strip() if keyword else ""
+        # The same keyword in another case would give duplicate links.
+        if keyword and keyword.lower() not in seen:
+            seen.add(keyword.lower())
+            kws.append(keyword)
+    kws = kws[:3]
     pages = []
     for kw in kws:
         slug = quote(kw.lower().replace(" ", "-"))
