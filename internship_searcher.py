@@ -24,6 +24,7 @@ TIMEOUT = 6
 LINK_TIMEOUT = 5
 MAX_LIVE = 10
 MAX_LINK_CHECKS = 14
+MAX_KEYWORD_CHARS = 60
 
 AICTE_URL = "https://internship.aicte-india.org/internships"
 
@@ -34,6 +35,8 @@ def build_search_pages(keywords):
     seen = set()
     for keyword in keywords or []:
         keyword = keyword.strip() if keyword else ""
+        # A very long keyword would make a huge search URL; keep the start.
+        keyword = keyword[:MAX_KEYWORD_CHARS].strip()
         # The same keyword in another case would give duplicate links.
         if keyword and keyword.lower() not in seen:
             seen.add(keyword.lower())
