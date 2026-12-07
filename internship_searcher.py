@@ -34,7 +34,8 @@ def build_search_pages(keywords):
     kws = []
     seen = set()
     for keyword in keywords or []:
-        keyword = keyword.strip() if keyword else ""
+        # Runs of spaces or tabs inside a keyword would become "---" in a URL.
+        keyword = " ".join(keyword.split()) if keyword else ""
         # A very long keyword would make a huge search URL; keep the start.
         keyword = keyword[:MAX_KEYWORD_CHARS].strip()
         # The same keyword in another case would give duplicate links.
