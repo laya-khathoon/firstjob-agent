@@ -22,6 +22,8 @@ Vercel fit scores are keyword estimates. Work mode and stipend are preferences, 
 - `app.py` - the original Streamlit app (resume upload, questions, results, drafts).
 - `resume_parser.py` - resume analysis and fit scoring; uses Gemini when a key is set and a keyword scan when it is not.
 - `internship_searcher.py` - live posting search and link checks (Internshala, Unstop, AICTE portal).
+  `summarise_results` turns a finished search into one plain sentence (how many postings,
+  how many pages checked, and whether the link check was blocked from this network).
 - `application_drafter.py` - the tailored application message for a chosen match.
 - `test_*.py` - offline tests (`python -m pytest`); the fallback paths and link building are covered without network or API calls.
 
