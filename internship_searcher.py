@@ -213,6 +213,6 @@ def summarise_results(results):
         parts.append(f"{len(unverified)} could not be checked")
     if stats.get("links_unverified"):
         parts.append("posting links shown but not verified from this network")
-    if not live and not pages:
+    if not live and not pages and not unverified:
         return "No live postings or search pages came back. Try again in a moment."
     return ", ".join(parts) + "."
