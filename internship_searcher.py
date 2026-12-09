@@ -192,3 +192,27 @@ def search_internships(keywords, progress=None):
     return {"keywords": [p["keyword"] for p in pages], "live": part["live"],
             "pages": working_pages, "unverified_pages": unverified_pages,
             "stats": stats}
+
+def summarise_results(results):
+    """One plain sentence about what a search found, for the page and the log.
+
+    Reads the dict search_internships returns. It counts what is there and
+    says plainly when a link check was blocked, so the student never reads an
+    unverified link as a confirmed one.
+    """
+    results = results or {}
+    live = results.get("live") or []
+    pages = results.get("pages") or []
+    unverified = results.get("unverified_pages") or []
+    stats = results.get("stats") or {}
+
+    parts = [f"{len(live)} live posting{'s' if len(live) != 1 else ''}"]
+    parts.append(f"{len(pages)} search page{'s' if len(pages) != 1 else ''} checked")
+
+    if unverified:
+        parts.append(f"{len(unverified)} could not be checked")
+    if stats.get("links_unverified"):
+        parts.append("posting links shown but not verified from this network")
+    if not live and not pages:
+        return "No live postings or search pages came back. Try again in a moment."
+    return ", ".join(parts) + "."
