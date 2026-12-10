@@ -40,6 +40,17 @@ The app needs a free Google Gemini API key for resume analysis, fit scores and a
 2. Either set it as an environment variable: `GEMINI_API_KEY=your-key`
 3. Or, on Streamlit Cloud: app Settings -> Secrets -> add `GEMINI_API_KEY = "your-key"`, then restart.
 
+To run the Vercel version locally instead, use the Vercel CLI from the
+repository root:
+
+```
+vercel dev
+```
+
+`vercel dev` reads `GEMINI_API_KEY` from a local environment file, not from
+Streamlit's secrets. Both routes are described in
+[VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md).
+
 No key? The app still runs: resume analysis and fit scores fall back to a simple keyword scan, so you can try the whole flow before getting a key. Drafts and scores are better with Gemini.
 
 ## Sources it searches
