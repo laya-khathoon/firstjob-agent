@@ -52,6 +52,13 @@ Every link returned is fetched and checked before it is shown; anything that can
 - Coverage is only as good as the public boards above - many internships are only on LinkedIn or company career pages, which do not allow scraping.
 - The Gemini free tier has daily quota limits; when quota runs out the app falls back to keyword matching until it resets.
 
+## Troubleshooting
+
+- **No Gemini key set.** The app still runs: resume analysis and fit scores fall back to the keyword scan, and drafts are shorter. Add `GEMINI_API_KEY` and restart to get the model-written versions.
+- **Quota exhausted mid-session.** The Gemini free tier has a daily limit. When it runs out the app keeps working on keyword matching until the quota resets.
+- **A link is labelled unverified.** The check request was blocked from that network, so the app says so instead of pretending the posting is live.
+- **The Streamlit backup is slow to open.** Free Streamlit apps sleep when nobody visits. The first load after a quiet spell takes a while; the Vercel version does not sleep.
+
 ## Run the tests
 ```
 python -m pytest
