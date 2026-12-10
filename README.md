@@ -58,5 +58,3 @@ The test suite runs fully offline (no API key or network needed): resume parsing
 
 ## License
 MIT - see LICENSE.
-
-*Live demo:* https://firstjob-agent.streamlit.app/
