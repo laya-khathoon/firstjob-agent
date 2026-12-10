@@ -18,7 +18,7 @@ Vercel fit scores are keyword estimates. Work mode and stipend are preferences, 
 - Nothing is stored: your resume stays in the session only.
 
 ## How it is organized
-- `public/index.html` and `api/index.py` - the Vercel interface and stateless Python API.
+- `public/index.html` and `api/index.py` - the Vercel interface and stateless Python API; `vercel.json` wires the two together and keeps the tests out of the bundle.
 - `app.py` - the original Streamlit app (resume upload, questions, results, drafts).
 - `resume_parser.py` - resume analysis and fit scoring; uses Gemini when a key is set and a keyword scan when it is not.
 - `internship_searcher.py` - live posting search and link checks (Internshala, Unstop, AICTE portal).
@@ -26,6 +26,8 @@ Vercel fit scores are keyword estimates. Work mode and stipend are preferences, 
   how many pages checked, and whether the link check was blocked from this network).
 - `application_drafter.py` - the tailored application message for a chosen match.
 - `test_*.py` - offline tests (`python -m pytest`); the fallback paths and link building are covered without network or API calls.
+- `sample_resume.txt` - a resume to paste when you want to try the flow without your own file.
+- `VERCEL_DEPLOYMENT.md` - the deploy steps, environment variables and Windows sync notes for the Vercel version.
 
 ## Run it locally
 ```
