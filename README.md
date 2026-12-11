@@ -75,7 +75,7 @@ Every link returned is fetched and checked before it is shown; anything that can
 python -m pytest
 ```
 
-92 tests across 25 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing.
+112 tests across 28 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing.
 
 ## License
 MIT - see LICENSE.
