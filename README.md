@@ -24,6 +24,10 @@ Vercel fit scores are keyword estimates. Work mode and stipend are preferences, 
 - `internship_searcher.py` - live posting search and link checks (Internshala, Unstop, AICTE portal).
   `summarise_results` turns a finished search into one plain sentence (how many postings,
   how many pages checked, and whether the link check was blocked from this network).
+  `stipend_amount` reads a board's stipend text into a monthly rupee figure (a range keeps
+  its lower end, `Unpaid` is 0, anything unclear is None), and `filter_postings` keeps the
+  postings that match a place word and pay at least a minimum, so "remote" also finds a
+  work-from-home listing.
 - `application_drafter.py` - the tailored application message for a chosen match.
 - `test_*.py` - offline tests (`python -m pytest`); the fallback paths and link building are covered without network or API calls.
 - `sample_resume.txt` - a resume to paste when you want to try the flow without your own file.
@@ -75,7 +79,7 @@ Every link returned is fetched and checked before it is shown; anything that can
 python -m pytest
 ```
 
-127 tests across 30 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing, plus the Vercel adapter's input checks and the Gemini model fallback.
+139 tests across 32 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing, plus the Vercel adapter's input checks and the Gemini model fallback.
 
 ## License
 MIT - see LICENSE.
