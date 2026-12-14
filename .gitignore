@@ -1,5 +1,12 @@
 __pycache__/
 *.pyc
 .env
+.env.*
 .venv/
+venv/
 .streamlit/secrets.toml
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+.DS_Store
