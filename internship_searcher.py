@@ -9,6 +9,7 @@ Two kinds of results:
 
 Every link is checked to respond before it is shown.
 """
+import re
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
@@ -192,6 +193,64 @@ def search_internships(keywords, progress=None):
     return {"keywords": [p["keyword"] for p in pages], "live": part["live"],
             "pages": working_pages, "unverified_pages": unverified_pages,
             "stats": stats}
+
+_MONEY = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(k?)", re.IGNORECASE)
+
+
+def stipend_amount(stipend):
+    """Read the monthly pay in rupees from a board's stipend text.
+
+    Internshala writes "₹ 15,000 /month", "₹ 8,000 - 10,000 /month", "₹ 5k"
+    or "Unpaid". A range keeps its lower end, so the number never overstates
+    what a posting pays. Anything unrecognisable returns None rather than a
+    guess.
+    """
+    if not isinstance(stipend, str) or not stipend.strip():
+        return None
+    text = stipend.strip()
+    if text.lower().startswith("unpaid"):
+        return 0
+    match = _MONEY.search(text)
+    if not match:
+        return None
+    amount = float(match.group(1).replace(",", ""))
+    if match.group(2):
+        amount *= 1000
+    return int(round(amount))
+
+
+def _place_word(text):
+    """Lowercase a place phrase and fold the usual work-from-home spellings together."""
+    words = (text or "").strip().lower()
+    for spelling in ("work from home", "work-from-home", "wfh", "remote"):
+        words = words.replace(spelling, "remote")
+    return words
+
+
+def filter_postings(postings, location=None, min_stipend=None):
+    """Keep the postings that match a place word and pay at least a minimum.
+
+    location is matched against the posting's location, title and company, so
+    "remote" finds a work-from-home listing too. A posting whose stipend cannot
+    be read is dropped when a minimum is asked for, because it cannot be shown
+    to meet it.
+    """
+    kept = []
+    place = _place_word(location)
+    for posting in postings or []:
+        if place:
+            haystack = _place_word(" ".join(
+                str(posting.get(field, "")) for field in ("location", "title", "company")
+            ))
+            if place not in haystack:
+                continue
+        if min_stipend is not None:
+            amount = stipend_amount(posting.get("stipend"))
+            if amount is None or amount < min_stipend:
+                continue
+        kept.append(posting)
+    return kept
+
 
 def summarise_results(results):
     """One plain sentence about what a search found, for the page and the log.
