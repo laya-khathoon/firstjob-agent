@@ -11,7 +11,14 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import requests
 import resume_parser as rp
+import rate_limit
 from internship_searcher import find_live_postings, check_board_pages
+
+# One visitor, or one script, could use up the day's free Gemini quota before a
+# real student got a turn. Each address gets SEARCH_LIMIT searches per window.
+# The count lives in this instance's memory, so it is a speed bump, not a wall.
+SEARCH_LIMIT = rate_limit.SlidingWindow(limit=15, window_seconds=10 * 60)
+INSTANCE_LIMIT = rate_limit.SlidingWindow(limit=400, window_seconds=60 * 60)
 
 
 def bounded_gemini(prompt, max_output_tokens=None):
@@ -104,12 +111,14 @@ def run_action(data):
 
 
 class handler(BaseHTTPRequestHandler):
-    def send_json(self, code, data):
+    def send_json(self, code, data, retry_after=None):
         body = json.dumps(data, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if retry_after:
+            self.send_header("Retry-After", str(retry_after))
         self.end_headers()
         self.wfile.write(body)
 
@@ -117,6 +126,12 @@ class handler(BaseHTTPRequestHandler):
         self.send_json(200, {"status": "ok", "gemini_configured": bool(os.environ.get("GEMINI_API_KEY"))})
 
     def do_POST(self):
+        ip = rate_limit.client_ip(self.headers.get("x-forwarded-for"), self.client_address[0])
+        if not SEARCH_LIMIT.allow(ip):
+            return self.send_json(429, {"error": "Too many searches from this connection. Wait a few minutes and try again."},
+                                  retry_after=SEARCH_LIMIT.retry_after(ip))
+        if not INSTANCE_LIMIT.allow("instance"):
+            return self.send_json(429, {"error": "The demo is busy right now. Try again in a few minutes."}, retry_after=60)
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if size <= 0 or size > 3_000_000:

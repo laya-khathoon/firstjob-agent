@@ -30,6 +30,7 @@ Vercel fit scores are keyword estimates. Work mode and stipend are preferences, 
   work-from-home listing.
 - `application_drafter.py` - the tailored application message for a chosen match.
 - `test_*.py` - offline tests (`python -m pytest`); the fallback paths and link building are covered without network or API calls.
+- `rate_limit.py` - the per-address search limit on the live site (15 searches per 10 minutes, plus a 400-an-hour cap per instance), so one visitor cannot use up the free Gemini quota. The count lives in the running instance's memory.
 - `sample_resume.txt` - a resume to paste when you want to try the flow without your own file.
 - `VERCEL_DEPLOYMENT.md` - the deploy steps, environment variables and Windows sync notes for the Vercel version.
 
@@ -79,7 +80,7 @@ Every link returned is fetched and checked before it is shown; anything that can
 python -m pytest
 ```
 
-139 tests across 32 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing, plus the Vercel adapter's input checks and the Gemini model fallback.
+149 tests across 33 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing, plus the Vercel adapter's input checks and the Gemini model fallback.
 
 ## License
 MIT - see LICENSE.
