@@ -275,3 +275,18 @@ def summarise_results(results):
     if not live and not pages and not unverified:
         return "No live postings or search pages came back. Try again in a moment."
     return ", ".join(parts) + "."
+
+
+def sort_by_fit(postings):
+    """Order postings best fit first, tolerating a missing or odd score.
+
+    The fit score is an estimate written by `score_fit`; a posting that never
+    reached it, or that carries a string instead of a number, sorts last
+    instead of raising. The order of equally scored postings is kept, so the
+    source's own ranking still shows through ties.
+    """
+    def score(posting):
+        value = posting.get("fit_score")
+        return value if isinstance(value, (int, float)) else 0
+
+    return sorted(postings or [], key=lambda posting: -score(posting))

@@ -12,7 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import requests
 import resume_parser as rp
 import rate_limit
-from internship_searcher import find_live_postings, check_board_pages
+from internship_searcher import (check_board_pages, find_live_postings,
+                                 sort_by_fit)
 
 # One visitor, or one script, could use up the day's free Gemini quota before a
 # real student got a turn. Each address gets SEARCH_LIMIT searches per window.
@@ -103,7 +104,7 @@ def run_action(data):
         boards = pool.submit(check_board_pages, part["pages"])
         rp.score_fit(analysis, part["live"], "Preferred work mode: " + mode, use_gemini=False)
         working, unverified = boards.result()
-    part["live"].sort(key=lambda p: -p.get("fit_score", 0))
+    part["live"] = sort_by_fit(part["live"])
     return {"analysis": analysis, "live": part["live"], "pages": working,
             "unverified_pages": unverified, "keywords": keywords,
             "links_unverified": part["links_unverified"],

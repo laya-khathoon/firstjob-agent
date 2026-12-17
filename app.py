@@ -14,7 +14,7 @@ import streamlit as st
 
 import resume_parser
 from application_drafter import draft_application
-from internship_searcher import check_board_pages, find_live_postings
+from internship_searcher import check_board_pages, find_live_postings, sort_by_fit
 from resume_parser import (analyze_resume, extract_pdf_text, get_api_key,
                            heuristic_analysis, score_fit)
 
@@ -319,7 +319,7 @@ def main():
                 score_fit(analysis, part["live"], preferences)
                 working_pages, unverified_pages = boards_future.result()
             # Best fits first, so the ordering itself reflects the resume.
-            part["live"].sort(key=lambda m: -(m.get("fit_score") or 0))
+            part["live"] = sort_by_fit(part["live"])
             # Board cards get the instant local score.
             score_fit(analysis, working_pages, preferences, use_gemini=False)
             status.empty()
