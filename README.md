@@ -19,6 +19,7 @@ Vercel fit scores are keyword estimates. Work mode and stipend are preferences, 
 
 ## How it is organized
 - `public/index.html` and `api/index.py` - the Vercel interface and stateless Python API; `vercel.json` wires the two together and keeps the tests out of the bundle.
+- Postings are shown best fit first: `sort_by_fit` in `internship_searcher.py` orders them by the fit score, keeps the source order on ties, and puts a posting with no score last, so a missing score never breaks the API.
 - `app.py` - the original Streamlit app (resume upload, questions, results, drafts).
 - `resume_parser.py` - resume analysis and fit scoring; uses Gemini when a key is set and a keyword scan when it is not.
 - `internship_searcher.py` - live posting search and link checks (Internshala, Unstop, AICTE portal).
@@ -80,7 +81,7 @@ Every link returned is fetched and checked before it is shown; anything that can
 python -m pytest
 ```
 
-149 tests across 33 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing, plus the Vercel adapter's input checks and the Gemini model fallback.
+156 tests across 34 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing, plus the Vercel adapter's input checks and the Gemini model fallback.
 
 ## License
 MIT - see LICENSE.
