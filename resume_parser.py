@@ -84,6 +84,35 @@ ROLE_AREA_KEYWORDS = {
 }
 
 
+_SKILL_PATTERN_CACHE = {}
+
+
+def _skill_patterns():
+    """One compiled pattern per known skill, matched on word edges.
+
+    A plain substring test reported "excel" inside "excellent", "java" inside
+    "javascript", "sql" inside "mysql" and "c" inside almost every sentence,
+    which inflated a resume's skills and its level with it. The edges allow
+    anything but a letter, a digit, "+", "#" or ".", so "C++", "Node.js" and
+    "scikit-learn" still match while those traps do not.
+    """
+    key = tuple(KNOWN_SKILLS)
+    patterns = _SKILL_PATTERN_CACHE.get(key)
+    if patterns is None:
+        patterns = [
+            (skill, re.compile(r"(?<![a-z0-9+#.])" + re.escape(skill) + r"(?![a-z0-9+#])"))
+            for skill in KNOWN_SKILLS
+        ]
+        _SKILL_PATTERN_CACHE[key] = patterns
+    return patterns
+
+
+def find_skills(text):
+    """Return the known skills mentioned in the text, in the list's order."""
+    lower = (text or "").lower()
+    return [skill for skill, pattern in _skill_patterns() if pattern.search(lower)]
+
+
 def get_api_key():
     """Return the Gemini API key from env or Streamlit secrets, or None."""
     key = os.environ.get("GEMINI_API_KEY")
@@ -237,7 +266,7 @@ def heuristic_analysis(resume_text, role_areas):
     the search keywords up front so the live search can start immediately,
     in parallel with the slower Gemini analysis."""
     lower = resume_text.lower()
-    skills = [s for s in KNOWN_SKILLS if s in lower]
+    skills = find_skills(lower)
     keywords = []
     for area in role_areas or []:
         for kw in ROLE_AREA_KEYWORDS.get(area, []):
