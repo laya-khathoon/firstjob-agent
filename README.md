@@ -81,7 +81,7 @@ Every link returned is fetched and checked before it is shown; anything that can
 python -m pytest
 ```
 
-156 tests across 34 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing, plus the Vercel adapter's input checks and the Gemini model fallback.
+165 tests across 35 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing, plus the Vercel adapter's input checks and the Gemini model fallback.
 
 ## License
 MIT - see LICENSE.
