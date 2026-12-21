@@ -28,7 +28,8 @@ Vercel fit scores are keyword estimates. Work mode and stipend are preferences, 
   `stipend_amount` reads a board's stipend text into a monthly rupee figure (a range keeps
   its lower end, `Unpaid` is 0, anything unclear is None), and `filter_postings` keeps the
   postings that match a place word and pay at least a minimum, so "remote" also finds a
-  work-from-home listing.
+  work-from-home listing. `dedupe_postings` keeps one card per posting: two keywords that
+  find the same internship, or the same link with and without a query string, show up once.
 - `application_drafter.py` - the tailored application message for a chosen match.
 - `test_*.py` - offline tests (`python -m pytest`); the fallback paths and link building are covered without network or API calls.
 - `rate_limit.py` - the per-address search limit on the live site (15 searches per 10 minutes, plus a 400-an-hour cap per instance), so one visitor cannot use up the free Gemini quota. The count lives in the running instance's memory.
