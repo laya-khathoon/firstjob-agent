@@ -129,15 +129,14 @@ def find_live_postings(keywords, progress=None, max_live=MAX_LIVE,
         progress("Fetching live internships from Internshala...")
     with ThreadPoolExecutor(max_workers=3) as pool:
         htmls = list(pool.map(_fetch, [p["url"] for p in internshala]))
-    postings = []
-    seen = set()
+    found = []
     for page, html in zip(internshala, htmls):
         if not html:
             continue
-        for posting in _parse_internshala(html, page["keyword"]):
-            if posting["url"] not in seen:
-                seen.add(posting["url"])
-                postings.append(posting)
+        found.extend(_parse_internshala(html, page["keyword"]))
+    # Two keywords can find the same posting, and the board writes the same
+    # link with and without a query string. One posting, one card.
+    postings = dedupe_postings(found)
 
     # Check posting links in parallel and keep the first MAX_LIVE working ones.
     if progress:
@@ -290,3 +289,48 @@ def sort_by_fit(postings):
         return value if isinstance(value, (int, float)) else 0
 
     return sorted(postings or [], key=lambda posting: -score(posting))
+
+
+def _link_key(url):
+    """Return a comparable form of a posting link.
+
+    The same internship is often found by two keywords, and the board can
+    write its link with or without a scheme, a `www.`, a query string or a
+    trailing slash. Folding those away gives one key for one posting.
+    """
+    text = str(url or "").strip().lower()
+    if not text:
+        return ""
+    for prefix in ("https://", "http://"):
+        if text.startswith(prefix):
+            text = text[len(prefix):]
+    if text.startswith("www."):
+        text = text[4:]
+    text = text.split("#", 1)[0]
+    text = text.split("?", 1)[0]
+    return text.rstrip("/")
+
+
+def dedupe_postings(postings):
+    """Keep one posting per link, in the order they were found.
+
+    A search runs several keywords, and the same internship can come back
+    more than once. The first copy is kept because the earlier keyword is the
+    one the visitor asked for first. A live posting carries its address as
+    `url` and a board card as `link`, so both are read. A posting with no
+    readable link is kept as it is: two postings without a link cannot be
+    shown to be the same one.
+    """
+    seen = set()
+    kept = []
+    for posting in postings or []:
+        link = None
+        if isinstance(posting, dict):
+            link = posting.get("link") or posting.get("url")
+        key = _link_key(link)
+        if key:
+            if key in seen:
+                continue
+            seen.add(key)
+        kept.append(posting)
+    return kept
