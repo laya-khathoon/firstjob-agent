@@ -18,8 +18,25 @@ from internship_searcher import (check_board_pages, find_live_postings,
 # One visitor, or one script, could use up the day's free Gemini quota before a
 # real student got a turn. Each address gets SEARCH_LIMIT searches per window.
 # The count lives in this instance's memory, so it is a speed bump, not a wall.
-SEARCH_LIMIT = rate_limit.SlidingWindow(limit=15, window_seconds=10 * 60)
+SEARCH_LIMIT_PER_WINDOW = 15
+SEARCH_WINDOW_SECONDS = 10 * 60
+SEARCH_LIMIT = rate_limit.SlidingWindow(limit=SEARCH_LIMIT_PER_WINDOW,
+                                        window_seconds=SEARCH_WINDOW_SECONDS)
 INSTANCE_LIMIT = rate_limit.SlidingWindow(limit=400, window_seconds=60 * 60)
+
+TOO_MANY = ("Too many searches from this connection. Wait a few minutes "
+            "and try again.")
+
+
+def rate_limited(ip):
+    """The answer for a visitor over the search limit, and the wait in seconds.
+
+    The wait is in the body as well as in the Retry-After header, because a
+    script that reads the JSON should not have to look at headers to learn how
+    long to back off.
+    """
+    wait = SEARCH_LIMIT.retry_after(ip)
+    return {"error": TOO_MANY, "retry_after": wait}, wait
 
 
 def bounded_gemini(prompt, max_output_tokens=None):
@@ -129,8 +146,8 @@ class handler(BaseHTTPRequestHandler):
     def do_POST(self):
         ip = rate_limit.client_ip(self.headers.get("x-forwarded-for"), self.client_address[0])
         if not SEARCH_LIMIT.allow(ip):
-            return self.send_json(429, {"error": "Too many searches from this connection. Wait a few minutes and try again."},
-                                  retry_after=SEARCH_LIMIT.retry_after(ip))
+            payload, wait = rate_limited(ip)
+            return self.send_json(429, payload, retry_after=wait)
         if not INSTANCE_LIMIT.allow("instance"):
             return self.send_json(429, {"error": "The demo is busy right now. Try again in a few minutes."}, retry_after=60)
         try:
