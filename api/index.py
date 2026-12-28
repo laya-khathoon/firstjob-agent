@@ -128,6 +128,18 @@ def run_action(data):
             "preferences_note": "Work mode and stipend are preferences, not verified listing filters. Check each posting."}
 
 
+def status_payload():
+    """What GET says about the running function and its search budget."""
+    return {
+        "status": "ok",
+        "gemini_configured": bool(os.environ.get("GEMINI_API_KEY")),
+        "search_limit": {
+            "per_window": SEARCH_LIMIT_PER_WINDOW,
+            "window_seconds": SEARCH_WINDOW_SECONDS,
+        },
+    }
+
+
 class handler(BaseHTTPRequestHandler):
     def send_json(self, code, data, retry_after=None):
         body = json.dumps(data, ensure_ascii=False).encode()
@@ -141,7 +153,7 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        self.send_json(200, {"status": "ok", "gemini_configured": bool(os.environ.get("GEMINI_API_KEY"))})
+        self.send_json(200, status_payload())
 
     def do_POST(self):
         ip = rate_limit.client_ip(self.headers.get("x-forwarded-for"), self.client_address[0])
