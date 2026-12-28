@@ -32,7 +32,7 @@ Vercel fit scores are keyword estimates. Work mode and stipend are preferences, 
   find the same internship, or the same link with and without a query string, show up once.
 - `application_drafter.py` - the tailored application message for a chosen match.
 - `test_*.py` - offline tests (`python -m pytest`); the fallback paths and link building are covered without network or API calls.
-- `rate_limit.py` - the per-address search limit on the live site (15 searches per 10 minutes, plus a 400-an-hour cap per instance), so one visitor cannot use up the free Gemini quota. The count lives in the running instance's memory.
+- `rate_limit.py` - the per-address search limit on the live site (15 searches per 10 minutes, plus a 400-an-hour cap per instance), so one visitor cannot use up the free Gemini quota. The count lives in the running instance's memory. An address over the limit gets HTTP 429 with `Retry-After` and the same number in the body as `retry_after`, and the page turns that into "try again in about N minutes". `GET` on the function reports the budget it is enforcing, so a script can read the limits instead of guessing them.
 - `sample_resume.txt` - a resume to paste when you want to try the flow without your own file.
 - `VERCEL_DEPLOYMENT.md` - the deploy steps, environment variables and Windows sync notes for the Vercel version.
 
@@ -82,7 +82,7 @@ Every link returned is fetched and checked before it is shown; anything that can
 python -m pytest
 ```
 
-165 tests across 35 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing, plus the Vercel adapter's input checks and the Gemini model fallback.
+192 tests across 36 test files. The suite runs fully offline (no API key or network needed): resume parsing, fit scoring, internship-page parsing, Gemini JSON handling and apply-link printing, plus the Vercel adapter's input checks and the Gemini model fallback.
 
 ## License
 MIT - see LICENSE.
