@@ -14,7 +14,8 @@ import streamlit as st
 
 import resume_parser
 from application_drafter import draft_application
-from internship_searcher import check_board_pages, find_live_postings, sort_by_fit
+from internship_searcher import (check_board_pages, find_live_postings,
+                                 sort_by_fit, sort_by_stipend, stipend_amount)
 from resume_parser import (analyze_resume, extract_pdf_text, get_api_key,
                            heuristic_analysis, score_fit)
 
@@ -320,6 +321,14 @@ def main():
                 working_pages, unverified_pages = boards_future.result()
             # Best fits first, so the ordering itself reflects the resume.
             part["live"] = sort_by_fit(part["live"])
+            if stipend_required:
+                # When pay is a requirement, the paid ones lead and the
+                # unpaid listings keep the fit order behind them.
+                paid = [posting for posting in part["live"]
+                        if (stipend_amount(posting.get("stipend")) or 0) > 0]
+                unpaid = [posting for posting in part["live"]
+                          if (stipend_amount(posting.get("stipend")) or 0) == 0]
+                part["live"] = sort_by_stipend(paid) + unpaid
             # Board cards get the instant local score.
             score_fit(analysis, working_pages, preferences, use_gemini=False)
             status.empty()
