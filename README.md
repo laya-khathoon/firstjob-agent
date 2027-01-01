@@ -24,11 +24,15 @@ Vercel fit scores are keyword estimates. Work mode and stipend are preferences, 
 - `resume_parser.py` - resume analysis and fit scoring; uses Gemini when a key is set and a keyword scan when it is not.
 - `internship_searcher.py` - live posting search and link checks (Internshala, Unstop, AICTE portal).
   `summarise_results` turns a finished search into one plain sentence (how many postings,
-  how many pages checked, and whether the link check was blocked from this network).
+  how many pages checked, the best monthly pay it found, and whether the link check was
+  blocked from this network).
   `stipend_amount` reads a board's stipend text into a monthly rupee figure (a range keeps
   its lower end, `Unpaid` is 0, anything unclear is None), and `filter_postings` keeps the
   postings that match a place word and pay at least a minimum, so "remote" also finds a
-  work-from-home listing. `dedupe_postings` keeps one card per posting: two keywords that
+  work-from-home listing. `sort_by_stipend` orders postings by what they pay, best paid
+  first, reading the pay with `stipend_amount` so a range sorts by its lower end, `Unpaid`
+  sorts last and a posting whose pay cannot be read keeps its place at the end.
+  `dedupe_postings` keeps one card per posting: two keywords that
   find the same internship, or the same link with and without a query string, show up once.
 - `application_drafter.py` - the tailored application message for a chosen match.
 - `test_*.py` - offline tests (`python -m pytest`); the fallback paths and link building are covered without network or API calls.
