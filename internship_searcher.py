@@ -334,3 +334,18 @@ def dedupe_postings(postings):
             seen.add(key)
         kept.append(posting)
     return kept
+
+
+def sort_by_stipend(postings):
+    """Order postings by monthly pay, best paid first.
+
+    The pay comes from `stipend_amount`, so a range sorts by its lower end and
+    "Unpaid" sorts last as zero. A posting whose pay cannot be read keeps its
+    place at the end instead of raising, and equally paid postings keep the
+    order they arrived in, so the board's own ranking still shows through.
+    """
+    def pay(posting):
+        amount = stipend_amount((posting or {}).get("stipend"))
+        return amount if isinstance(amount, int) else -1
+
+    return sorted(postings or [], key=lambda posting: -pay(posting))
