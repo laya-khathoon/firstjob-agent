@@ -265,6 +265,9 @@ def summarise_results(results):
     stats = results.get("stats") or {}
 
     parts = [f"{len(live)} live posting{'s' if len(live) != 1 else ''}"]
+    best_pay = max((stipend_amount(posting.get("stipend")) or 0) for posting in live) if live else 0
+    if best_pay:
+        parts.append(f"best pay ₹{best_pay:,} a month")
     parts.append(f"{len(pages)} search page{'s' if len(pages) != 1 else ''} checked")
 
     if unverified:
